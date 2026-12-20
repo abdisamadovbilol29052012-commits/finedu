@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinEdu — Economics & Finance</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 9999px;
+            background: #e2e8f0;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--thumb-color, #4f46e5);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+            border: 2px solid #ffffff;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--thumb-color, #4f46e5);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+            border: 2px solid #ffffff;
+        }
+        /* Smooth Tab Transitions */
+        .tab-panel {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- ======================== HEADER & NAVIGATION ======================== -->
+    <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-lg border-b border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
+                <!-- Brand -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center shadow-md shadow-indigo-900/40 shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none">
+                            FinEdu <span class="text-emerald-400">Lab</span>
+                        </h1>
+                        <p class="text-xs text-slate-400 mt-0.5">Interactive Economics & Personal Finance</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="flex items-center gap-1.5 bg-slate-800/90 p-1 rounded-xl overflow-x-auto" aria-label="Main modules">
+                    <button id="tab-btn-budget" onclick="switchTab('budget')"
+                        class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-indigo-600 text-white shadow-sm">
+                        <span>📊</span>
+                        <span>Budget Simulator</span>
+                    </button>
+                    <button id="tab-btn-business" onclick="switchTab('business')"
+                        class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-300 hover:text-white hover:bg-slate-700/70">
+                        <span>🍋</span>
+                        <span>Mini-Business Game</span>
+                    </button>
+                    <button id="tab-btn-quiz" onclick="switchTab('quiz')"
+                        class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-300 hover:text-white hover:bg-slate-700/70">
+                        <span>🧠</span>
+                        <span>Economics Quiz</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================== MAIN CONTENT ======================== -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- =================================================================== -->
+        <!-- MODULE 1: BUDGET SIMULATOR (50/30/20 RULE)                          -->
+        <!-- =================================================================== -->
+        <section id="panel-budget" class="tab-panel space-y-6">
+            <!-- Banner -->
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-5 sm:p-6 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block text-xs font-bold uppercase tracking-wider text-indigo-300 bg-indigo-500/20 px-2.5 py-1 rounded-full mb-2">Module 1 • 50/30/20 Rule</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold">Monthly Budget Simulator</h2>
+                    <p class="text-slate-300 text-sm sm:text-base mt-1 max-w-2xl">
+                        Set your monthly income and allocate funds across <strong class="text-indigo-300">Needs</strong>, <strong class="text-amber-300">Wants</strong>, and <strong class="text-emerald-300">Savings</strong> to master balanced personal finance.
+                    </p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 text-center shrink-0 min-w-[180px]">
+                    <p class="text-xs text-slate-300 font-medium">Remaining Balance</p>
+                    <p id="budget-remaining" class="text-2xl font-extrabold text-emerald-300 mt-0.5">$0</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Controls Column -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-6">
+                    <!-- Income Input -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-100">
+                        <div>
+                            <label for="income-input" class="block text-sm font-bold text-slate-900">Monthly Income ($)</label>
+                            <p class="text-xs text-slate-500">Part-time job, allowance, or freelance earnings</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="relative w-36">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
+                                <input id="income-input" type="number" min="50" max="50000" step="10" value="500"
+                                    class="w-full pl-7 pr-3 py-2 rounded-xl border border-slate-300 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                    oninput="onIncomeChange()">
+                            </div>
+                            <button onclick="applyIdealBudget()"
+                                class="text-xs font-semibold px-3 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors border border-indigo-200 whitespace-nowrap">
+                                Auto 50/30/20
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Slider 1: Needs -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between text-sm">
+                            <label for="slider-needs" class="font-bold text-slate-800 flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-indigo-600"></span>
+                                Needs
+                                <span class="text-[11px] font-medium text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">Target: 50%</span>
+                            </label>
+                            <span id="label-needs" class="font-extrabold text-slate-900">$250 (50%)</span>
+                        </div>
+                        <input id="slider-needs" type="range" min="0" max="500" step="5" value="250"
+                            style="--thumb-color: #4f46e5;" class="w-full" oninput="updateBudget()">
+                        <p class="text-xs text-slate-500">Essentials: food, school supplies, transport, phone bill.</p>
+                    </div>
+
+                    <!-- Slider 2: Wants -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between text-sm">
+                            <label for="slider-wants" class="font-bold text-slate-800 flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                                Wants
+                                <span class="text-[11px] font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">Target: 30%</span>
+                            </label>
+                            <span id="label-wants" class="font-extrabold text-slate-900">$150 (30%)</span>
+                        </div>
+                        <input id="slider-wants" type="range" min="0" max="500" step="5" value="150"
+                            style="--thumb-color: #f59e0b;" class="w-full" oninput="updateBudget()">
+                        <p class="text-xs text-slate-500">Lifestyle: dining out, gaming, movies, subscriptions, fashion.</p>
+                    </div>
+
+                    <!-- Slider 3: Savings -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between text-sm">
+                            <label for="slider-savings" class="font-bold text-slate-800 flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                                Savings & Investments
+                                <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Target: 20%</span>
+                            </label>
+                            <span id="label-savings" class="font-extrabold text-slate-900">$100 (20%)</span>
+                        </div>
+                        <input id="slider-savings" type="range" min="0" max="500" step="5" value="100"
+                            style="--thumb-color: #10b981;" class="w-full" oninput="updateBudget()">
+                        <p class="text-xs text-slate-500">Future: emergency fund, college savings, index funds.</p>
+                    </div>
+
+                    <!-- Over-budget Alert -->
+                    <div id="budget-alert" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-sm text-rose-700 font-medium flex items-start gap-2.5">
+                        <span class="text-lg leading-none">⚠️</span>
+                        <span>You have exceeded your monthly income! Lower your spending sliders to avoid going into debt.</span>
+                    </div>
+                </div>
+
+                <!-- Chart & Feedback Column -->
+                <div class="lg:col-span-5 flex flex-col gap-6">
+                    <!-- Chart.js Card -->
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+                        <h3 class="text-lg font-bold text-slate-900 mb-4">Allocation Breakdown</h3>
+                        <div class="relative w-full max-w-[240px] h-[240px] mx-auto">
+                            <canvas id="budgetChart"></canvas>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-slate-100 text-center">
+                            <div class="bg-slate-50 rounded-xl p-2.5">
+                                <p class="text-[11px] font-semibold text-slate-500">Needs</p>
+                                <p id="pct-needs" class="text-base font-extrabold text-indigo-600">50%</p>
+                            </div>
+                            <div class="bg-slate-50 rounded-xl p-2.5">
+                                <p class="text-[11px] font-semibold text-slate-500">Wants</p>
+                                <p id="pct-wants" class="text-base font-extrabold text-amber-600">30%</p>
+                            </div>
+                            <div class="bg-slate-50 rounded-xl p-2.5">
+                                <p class="text-[11px] font-semibold text-slate-500">Savings</p>
+                                <p id="pct-savings" class="text-base font-extrabold text-emerald-600">20%</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Instant Feedback Card -->
+                    <div id="budget-feedback" class="rounded-2xl p-5 border shadow-sm transition-colors bg-emerald-50 border-emerald-200 text-emerald-900">
+                        <div class="flex items-start gap-3">
+                            <span id="feedback-icon" class="text-2xl leading-none">🌟</span>
+                            <div>
+                                <h4 id="feedback-title" class="font-bold text-base">Perfect 50/30/20 Balance!</h4>
+                                <p id="feedback-text" class="text-sm mt-1 leading-relaxed">
+                                    Your budget hits the golden ratio: 50% Needs, 30% Wants, and 20% Savings. Keeping this habit builds long-term financial security.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE 2: MINI-BUSINESS GAME (5-DAY LEMONADE STAND)                 -->
+        <!-- =================================================================== -->
+        <section id="panel-business" class="tab-panel hidden space-y-6">
+            <!-- Banner -->
+            <div class="bg-gradient-to-r from-amber-500 via-orange-500 to-slate-900 rounded-2xl p-5 sm:p-6 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block text-xs font-bold uppercase tracking-wider text-amber-100 bg-white/20 px-2.5 py-1 rounded-full mb-2">Module 2 • 5-Day Simulation</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold">Lemonade Stand Tycoon</h2>
+                    <p class="text-amber-50 text-sm sm:text-base mt-1 max-w-2xl">
+                        Run your drink stand for 5 days with a <strong>$50.00</strong> starting budget. Read the weather forecast, set your price, and maximize your profit!
+                    </p>
+                </div>
+                <div class="flex gap-3 shrink-0">
+                    <div class="bg-slate-900/45 backdrop-blur-sm border border-white/20 rounded-2xl px-4 py-3 text-center min-w-[100px]">
+                        <p class="text-xs text-amber-200 font-medium">Day</p>
+                        <p id="biz-day" class="text-2xl font-extrabold text-white">1 / 5</p>
+                    </div>
+                    <div class="bg-slate-900/45 backdrop-blur-sm border border-white/20 rounded-2xl px-4 py-3 text-center min-w-[130px]">
+                        <p class="text-xs text-emerald-200 font-medium">Cash</p>
+                        <p id="biz-cash" class="text-2xl font-extrabold text-emerald-300">$50.00</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Game View -->
+            <div id="biz-active" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Controls -->
+                <div class="lg:col-span-6 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+                    <!-- Weather Card -->
+                    <div id="biz-weather-card" class="rounded-2xl p-4 bg-amber-50 border border-amber-200 flex items-center gap-4">
+                        <span id="biz-weather-icon" class="text-4xl">☀️</span>
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-amber-700">Today's Weather Forecast</p>
+                            <h3 id="biz-weather-title" class="text-xl font-extrabold text-slate-900">Sunny & Warm</h3>
+                            <p id="biz-weather-desc" class="text-xs sm:text-sm text-slate-600 mt-0.5">Strong foot traffic expected. Great day for balanced pricing!</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between bg-slate-50 rounded-xl p-3.5 text-sm border border-slate-200">
+                        <span class="text-slate-600 font-medium">Production Cost per Cup:</span>
+                        <span class="font-extrabold text-slate-900">$0.50</span>
+                    </div>
+
+                    <!-- Cups Slider -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <label for="biz-cups" class="font-bold text-slate-800">Cups to Produce</label>
+                            <span id="biz-cups-val" class="font-extrabold text-indigo-600">25 cups</span>
+                        </div>
+                        <input id="biz-cups" type="range" min="1" max="100" step="1" value="25"
+                            style="--thumb-color: #4f46e5;" class="w-full" oninput="updateBizPreview()">
+                        <div class="flex justify-between text-xs text-slate-400">
+                            <span>1 cup</span>
+                            <span>100 cups</span>
+                        </div>
+                    </div>
+
+                    <!-- Price Slider -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <label for="biz-price" class="font-bold text-slate-800">Price per Cup</label>
+                            <span id="biz-price-val" class="font-extrabold text-emerald-600">$1.50</span>
+                        </div>
+                        <input id="biz-price" type="range" min="0.50" max="4.00" step="0.25" value="1.50"
+                            style="--thumb-color: #10b981;" class="w-full" oninput="updateBizPreview()">
+                        <div class="flex justify-between text-xs text-slate-400">
+                            <span>$0.50</span>
+                            <span>$4.00</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-sm">
+                        <span class="text-slate-600 font-medium">Estimated Production Cost:</span>
+                        <span id="biz-cost-preview" class="text-base font-extrabold text-rose-600">$12.50</span>
+                    </div>
+
+                    <div id="biz-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs font-semibold text-rose-700"></div>
+
+                    <button onclick="runBusinessDay()"
+                        class="w-full py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-md shadow-indigo-200 transition-all">
+                        Start Day & Simulate Sales 🚀
+                    </button>
+                </div>
+
+                <!-- Daily Log -->
+                <div class="lg:col-span-6 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-slate-900">Daily Business Log</h3>
+                        <button onclick="resetBusinessGame()" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 transition-colors">Restart Game</button>
+                    </div>
+                    <div id="biz-log" class="flex-1 space-y-3 overflow-y-auto max-h-[420px] pr-1">
+                        <div class="h-full flex flex-col items-center justify-center text-center py-12 text-slate-400">
+                            <span class="text-4xl mb-2">📒</span>
+                            <p class="text-sm font-medium">No sales yet. Choose your cups and price, then click <strong class="text-slate-600">Start Day</strong>!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Final 5-Day Summary Card -->
+            <div id="biz-summary" class="hidden bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-200 text-center space-y-5">
+                <div id="biz-rank-badge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-sm font-extrabold">
+                    🏆 Market Master
+                </div>
+                <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900">5-Day Simulation Complete!</h3>
+                <p id="biz-summary-msg" class="text-slate-600 max-w-xl mx-auto text-sm sm:text-base"></p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto pt-2">
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-100">
+                        <p class="text-xs text-slate-500 font-medium">Starting Cash</p>
+                        <p class="text-lg font-extrabold text-slate-900 mt-1">$50.00</p>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-100">
+                        <p class="text-xs text-slate-500 font-medium">Ending Cash</p>
+                        <p id="sum-cash" class="text-lg font-extrabold text-indigo-600 mt-1">$0.00</p>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-100">
+                        <p class="text-xs text-slate-500 font-medium">Net Profit / Loss</p>
+                        <p id="sum-profit" class="text-lg font-extrabold text-emerald-600 mt-1">$0.00</p>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-100">
+                        <p class="text-xs text-slate-500 font-medium">Total Cups Sold</p>
+                        <p id="sum-cups" class="text-lg font-extrabold text-amber-600 mt-1">0</p>
+                    </div>
+                </div>
+                <button onclick="resetBusinessGame()"
+                    class="mt-4 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md transition-all">
+                    Play Again 🔄
+                </button>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE 3: ECONOMICS QUIZ (10 QUESTIONS)                             -->
+        <!-- =================================================================== -->
+        <section id="panel-quiz" class="tab-panel hidden space-y-6">
+            <!-- Banner -->
+            <div class="bg-gradient-to-r from-indigo-900 via-slate-900 to-emerald-900 rounded-2xl p-5 sm:p-6 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block text-xs font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/20 px-2.5 py-1 rounded-full mb-2">Module 3 • Knowledge Check</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold">Economics & Finance Quiz</h2>
+                    <p class="text-slate-300 text-sm sm:text-base mt-1">
+                        Test your understanding of inflation, supply & demand, opportunity cost, compound interest, GDP, and investing.
+                    </p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-5 py-3 text-center shrink-0">
+                    <p class="text-xs text-slate-300 font-medium">Score</p>
+                    <p id="quiz-score-badge" class="text-2xl font-extrabold text-emerald-300">0 / 10</p>
+                </div>
+            </div>
+
+            <!-- Active Quiz Card -->
+            <div id="quiz-card" class="bg-white rounded-2xl p-5 sm:p-8 shadow-sm border border-slate-200 max-w-3xl mx-auto space-y-6">
+                <!-- Progress Bar -->
+                <div class="space-y-2">
+                    <div class="flex justify-between text-xs font-bold text-slate-500 uppercase tracking-wider">
+                        <span id="quiz-progress-text">Question 1 of 10</span>
+                        <span id="quiz-topic-badge" class="text-indigo-600">Inflation</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 10%;"></div>
+                    </div>
+                </div>
+
+                <!-- Question -->
+                <h3 id="quiz-question" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug"></h3>
+
+                <!-- Options -->
+                <div id="quiz-options" class="grid grid-cols-1 gap-3"></div>
+
+                <!-- Instant Explanation Box -->
+                <div id="quiz-explanation" class="hidden rounded-xl p-4 border text-sm leading-relaxed"></div>
+
+                <!-- Next Button -->
+                <div class="flex justify-end pt-2">
+                    <button id="quiz-next-btn" onclick="nextQuestion()"
+                        class="hidden px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-all shadow-sm">
+                        Next Question →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quiz Result Screen -->
+            <div id="quiz-result" class="hidden bg-white rounded-2xl p-6 sm:p-10 shadow-md border border-slate-200 max-w-2xl mx-auto text-center space-y-5">
+                <div id="quiz-result-icon" class="text-6xl">🎓</div>
+                <div id="quiz-rank-title" class="inline-block px-4 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-sm font-extrabold">
+                    Future Economist
+                </div>
+                <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Quiz Completed!</h3>
+                <p id="quiz-result-score" class="text-4xl font-extrabold text-emerald-600">8 / 10</p>
+                <p id="quiz-result-desc" class="text-slate-600 text-sm sm:text-base max-w-md mx-auto"></p>
+                <button onclick="restartQuiz()"
+                    class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md transition-all">
+                    Retake Quiz 🔄
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ======================== FOOTER ======================== -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-auto">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p><strong class="text-slate-700">FinEdu Lab</strong> — Interactive Economics & Personal Finance Simulator</p>
+            <p>Built for high school students mastering real-world money skills</p>
+        </div>
+    </footer>
+
+    <!-- ======================== JAVASCRIPT LOGIC ======================== -->
+    <script>
+        /* ---------------- TAB SWITCHING ---------------- */
+        function switchTab(tabName) {
+            const tabs = ['budget', 'business', 'quiz'];
+            tabs.forEach(t => {
+                const panel = document.getElementById(`panel-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (t === tabName) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-indigo-600 text-white shadow-sm';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-300 hover:text-white hover:bg-slate-700/70';
+                }
+            });
+            if (tabName === 'budget' && budgetChartInstance) {
+                budgetChartInstance.resize();
+            }
+        }
+
+        /* ---------------- MODULE 1: BUDGET SIMULATOR ---------------- */
+        let budgetChartInstance = null;
+
+        function initBudgetChart() {
+            const ctx = document.getElementById('budgetChart').getContext('2d');
+            budgetChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Needs', 'Wants', 'Savings', 'Unallocated'],
+                    datasets: [{
+                        data: [250, 150, 100, 0],
+                        backgroundColor: ['#4f46e5', '#f59e0b', '#10b981', '#e2e8f0'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '66%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.label}: $${context.raw}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function onIncomeChange() {
+            const income = Math.max(50, Number(document.getElementById('income-input').value) || 0);
+            ['needs', 'wants', 'savings'].forEach(id => {
+                const slider = document.getElementById(`slider-${id}`);
+                slider.max = income;
+                if (Number(slider.value) > income) {
+                    slider.value = income;
+                }
+            });
+            updateBudget();
+        }
+
+        function applyIdealBudget() {
+            const income = Math.max(50, Number(document.getElementById('income-input').value) || 500);
+            document.getElementById('slider-needs').max = income;
+            document.getElementById('slider-wants').max = income;
+            document.getElementById('slider-savings').max = income;
+
+            const needs = Math.round(income * 0.5);
+            const wants = Math.round(income * 0.3);
+            const savings = income - needs - wants;
+
+            document.getElementById('slider-needs').value = needs;
+            document.getElementById('slider-wants').value = wants;
+            document.getElementById('slider-savings').value = savings;
+            updateBudget();
+        }
+
+        function updateBudget() {
+            const income = Math.max(1, Number(document.getElementById('income-input').value) || 500);
+            const needs = Number(document.getElementById('slider-needs').value);
+            const wants = Number(document.getElementById('slider-wants').value);
+            const savings = Number(document.getElementById('slider-savings').value);
+            const total = needs + wants + savings;
+            const remaining = income - total;
+
+            const pNeeds = Math.round((needs / income) * 100);
+            const pWants = Math.round((wants / income) * 100);
+            const pSavings = Math.round((savings / income) * 100);
+
+            document.getElementById('label-needs').textContent = `$${needs.toLocaleString()} (${pNeeds}%)`;
+            document.getElementById('label-wants').textContent = `$${wants.toLocaleString()} (${pWants}%)`;
+            document.getElementById('label-savings').textContent = `$${savings.toLocaleString()} (${pSavings}%)`;
+
+            document.getElementById('pct-needs').textContent = `${pNeeds}%`;
+            document.getElementById('pct-wants').textContent = `${pWants}%`;
+            document.getElementById('pct-savings').textContent = `${pSavings}%`;
+
+            const remEl = document.getElementById('budget-remaining');
+            const alertEl = document.getElementById('budget-alert');
+            if (remaining < 0) {
+                remEl.textContent = `-$${Math.abs(remaining).toLocaleString()}`;
+                remEl.className = 'text-2xl font-extrabold text-rose-400 mt-0.5';
+                alertEl.classList.remove('hidden');
+            } else {
+                remEl.textContent = `$${remaining.toLocaleString()}`;
+                remEl.className = 'text-2xl font-extrabold text-emerald-300 mt-0.5';
+                alertEl.classList.add('hidden');
+            }
+
+            if (budgetChartInstance) {
+                budgetChartInstance.data.datasets[0].data = [needs, wants, savings, Math.max(0, remaining)];
+                budgetChartInstance.update();
+            }
+
+            // Evaluate 50/30/20 feedback
+            const fbCard = document.getElementById('budget-feedback');
+            const fbIcon = document.getElementById('feedback-icon');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbText = document.getElementById('feedback-text');
+
+            if (remaining < 0) {
+                fbCard.className = 'rounded-2xl p-5 border shadow-sm transition-colors bg-rose-50 border-rose-200 text-rose-900';
+                fbIcon.textContent = '🚨';
+                fbTitle.textContent = 'Over Budget!';
+                fbText.textContent = `You allocated $${Math.abs(remaining).toLocaleString()} more than your income. Try reducing Wants first to get back into balance.`;
+            } else if (Math.abs(pNeeds - 50) <= 5 && Math.abs(pWants - 30) <= 5 && Math.abs(pSavings - 20) <= 5) {
+                fbCard.className = 'rounded-2xl p-5 border shadow-sm transition-colors bg-emerald-50 border-emerald-200 text-emerald-900';
+                fbIcon.textContent = '🌟';
+                fbTitle.textContent = 'Perfect 50/30/20 Balance!';
+                fbText.textContent = 'Your budget hits the golden ratio: ~50% Needs, ~30% Wants, and ~20% Savings. Keeping this habit builds long-term financial security.';
+            } else if (pSavings < 15) {
+                fbCard.className = 'rounded-2xl p-5 border shadow-sm transition-colors bg-amber-50 border-amber-200 text-amber-900';
+                fbIcon.textContent = '💡';
+                fbTitle.textContent = 'Boost Your Savings';
+                fbText.textContent = `You are only saving ${pSavings}% right now. Aim for at least 20% so your money can grow over time with compound interest.`;
+            } else if (pWants > 40) {
+                fbCard.className = 'rounded-2xl p-5 border shadow-sm transition-colors bg-amber-50 border-amber-200 text-amber-900';
+                fbIcon.textContent = '🛍️';
+                fbTitle.textContent = 'High Spending on Wants';
+                fbText.textContent = `Wants take up ${pWants}% of your income. Try trimming non-essential expenses closer to 30%.`;
+            } else {
+                fbCard.className = 'rounded-2xl p-5 border shadow-sm transition-colors bg-indigo-50 border-indigo-200 text-indigo-900';
+                fbIcon.textContent = '📊';
+                fbTitle.textContent = 'Good Progress!';
+                fbText.textContent = remaining > 0
+                    ? `You still have $${remaining.toLocaleString()} unallocated. Putting it into Savings or Investments is a smart move!`
+                    : 'Your spending is within income! Fine-tune your sliders to get even closer to the 50/30/20 guideline.';
+            }
+        }
+
+        /* ---------------- MODULE 2: MINI-BUSINESS GAME ---------------- */
+        const COST_PER_CUP = 0.50;
+        const WEATHERS = [
+            { name: 'Hot & Scorching', icon: '🔥', desc: 'Huge demand! Customers will pay a bit more for a cold drink.', baseDemand: 65, priceFactor: 16, cardClass: 'bg-orange-50 border-orange-200' },
+            { name: 'Sunny & Warm', icon: '☀️', desc: 'Strong foot traffic expected. Great day for balanced pricing.', baseDemand: 48, priceFactor: 14, cardClass: 'bg-amber-50 border-amber-200' },
+            { name: 'Cloudy & Mild', icon: '⛅', desc: 'Moderate demand. Keep prices reasonable to attract buyers.', baseDemand: 32, priceFactor: 13, cardClass: 'bg-slate-100 border-slate-200' },
+            { name: 'Rainy & Cool', icon: '🌧️', desc: 'Low foot traffic! Make fewer cups and avoid high prices.', baseDemand: 18, priceFactor: 12, cardClass: 'bg-sky-50 border-sky-200' }
+        ];
+
+        let bizState = {
+            day: 1,
+            cash: 50.00,
+            totalCupsSold: 0,
+            currentWeather: null
+        };
+
+        function pickWeather() {
+            return WEATHERS[Math.floor(Math.random() * WEATHERS.length)];
+        }
+
+        function renderWeather() {
+            const w = bizState.currentWeather;
+            document.getElementById('biz-weather-card').className = `rounded-2xl p-4 border flex items-center gap-4 ${w.cardClass}`;
+            document.getElementById('biz-weather-icon').textContent = w.icon;
+            document.getElementById('biz-weather-title').textContent = w.name;
+            document.getElementById('biz-weather-desc').textContent = w.desc;
+        }
+
+        function updateBizPreview() {
+            const cups = Number(document.getElementById('biz-cups').value);
+            const price = Number(document.getElementById('biz-price').value);
+            const cost = cups * COST_PER_CUP;
+
+            document.getElementById('biz-cups-val').textContent = `${cups} cup${cups > 1 ? 's' : ''}`;
+            document.getElementById('biz-price-val').textContent = `$${price.toFixed(2)}`;
+            document.getElementById('biz-cost-preview').textContent = `$${cost.toFixed(2)}`;
+
+            const errEl = document.getElementById('biz-error');
+            if (cost > bizState.cash) {
+                errEl.textContent = `Not enough cash! You have $${bizState.cash.toFixed(2)}, which can cover up to ${Math.floor(bizState.cash / COST_PER_CUP)} cups.`;
+                errEl.classList.remove('hidden');
+            } else {
+                errEl.classList.add('hidden');
+            }
+        }
+
+        function runBusinessDay() {
+            const cups = Number(document.getElementById('biz-cups').value);
+            const price = Number(document.getElementById('biz-price').value);
+            const cost = cups * COST_PER_CUP;
+            const errEl = document.getElementById('biz-error');
+
+            if (cost > bizState.cash) {
+                errEl.textContent = `Not enough cash to make ${cups} cups! Reduce your quantity.`;
+                errEl.classList.remove('hidden');
+                return;
+            }
+            errEl.classList.add('hidden');
+
+            const w = bizState.currentWeather;
+            // Demand calculation with slight randomness
+            const rawDemand = Math.round(w.baseDemand - (price - 0.50) * w.priceFactor + (Math.random() * 10 - 5));
+            const demand = Math.max(0, rawDemand);
+            const sold = Math.min(cups, demand);
+            const revenue = sold * price;
+            const profit = revenue - cost;
+
+            bizState.cash = Math.max(0, bizState.cash + profit);
+            bizState.totalCupsSold += sold;
+
+            // Remove empty state placeholder
+            const logEl = document.getElementById('biz-log');
+            if (bizState.day === 1) logEl.innerHTML = '';
+
+            const entry = document.createElement('div');
+            const isProfit = profit >= 0;
+            entry.className = `rounded-xl p-3.5 border text-sm ${isProfit ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200'}`;
+            entry.innerHTML = `
+                <div class="flex items-center justify-between font-bold text-slate-900">
+                    <span>Day ${bizState.day} • ${w.icon} ${w.name}</span>
+                    <span class="${isProfit ? 'text-emerald-700' : 'text-rose-700'}">${isProfit ? '+' : '-'}$${Math.abs(profit).toFixed(2)}</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-xs text-slate-600 mt-2">
+                    <span>Made: <strong>${cups}</strong></span>
+                    <span>Sold: <strong>${sold}</strong> @ $${price.toFixed(2)}</span>
+                    <span>Rev: <strong>$${revenue.toFixed(2)}</strong></span>
+                </div>
+            `;
+            logEl.prepend(entry);
+
+            document.getElementById('biz-cash').textContent = `$${bizState.cash.toFixed(2)}`;
+
+            if (bizState.day >= 5 || bizState.cash < COST_PER_CUP) {
+                showBusinessSummary();
+            } else {
+                bizState.day += 1;
+                document.getElementById('biz-day').textContent = `${bizState.day} / 5`;
+                bizState.currentWeather = pickWeather();
+                renderWeather();
+                updateBizPreview();
+            }
+        }
+
+        function showBusinessSummary() {
+            document.getElementById('biz-active').classList.add('hidden');
+            const sumEl = document.getElementById('biz-summary');
+            sumEl.classList.remove('hidden');
+
+            const netProfit = bizState.cash - 50.00;
+            document.getElementById('sum-cash').textContent = `$${bizState.cash.toFixed(2)}`;
+            const profitEl = document.getElementById('sum-profit');
+            profitEl.textContent = `${netProfit >= 0 ? '+' : '-'}$${Math.abs(netProfit).toFixed(2)}`;
+            profitEl.className = `text-lg font-extrabold mt-1 ${netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+            document.getElementById('sum-cups').textContent = bizState.totalCupsSold;
+
+            const badge = document.getElementById('biz-rank-badge');
+            const msg = document.getElementById('biz-summary-msg');
+            if (netProfit >= 60) {
+                badge.textContent = '🏆 Lemonade Tycoon';
+                badge.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-sm font-extrabold';
+                msg.textContent = 'Outstanding business instincts! You read the weather, priced strategically, and built huge profits.';
+            } else if (netProfit >= 20) {
+                badge.textContent = '🚀 Smart Entrepreneur';
+                badge.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-sm font-extrabold';
+                msg.textContent = 'Great job! You ended the week with a solid profit and strong sales.';
+            } else if (netProfit >= 0) {
+                badge.textContent = '📈 Steady Operator';
+                badge.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-sm font-extrabold';
+                msg.textContent = 'You broke even or made a small profit. Try adjusting prices higher on hot days!';
+            } else {
+                badge.textContent = '🛠️ Learning Founder';
+                badge.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-sm font-extrabold';
+                msg.textContent = 'Running a business is tough! Watch out for rainy days so you do not overproduce unsold cups.';
+            }
+        }
+
+        function resetBusinessGame() {
+            bizState = {
+                day: 1,
+                cash: 50.00,
+                totalCupsSold: 0,
+                currentWeather: pickWeather()
+            };
+            document.getElementById('biz-day').textContent = '1 / 5';
+            document.getElementById('biz-cash').textContent = '$50.00';
+            document.getElementById('biz-cups').value = 25;
+            document.getElementById('biz-price').value = 1.50;
+            document.getElementById('biz-log').innerHTML = `
+                <div class="h-full flex flex-col items-center justify-center text-center py-12 text-slate-400">
+                    <span class="text-4xl mb-2">📒</span>
+                    <p class="text-sm font-medium">No sales yet. Choose your cups and price, then click <strong class="text-slate-600">Start Day</strong>!</p>
+                </div>
+            `;
+            document.getElementById('biz-active').classList.remove('hidden');
+            document.getElementById('biz-summary').classList.add('hidden');
+            renderWeather();
+            updateBizPreview();
+        }
+
+        /* ---------------- MODULE 3: ECONOMICS QUIZ ---------------- */
+        const QUIZ_DATA = [
+            {
+                topic: 'Inflation',
+                q: 'What happens to the purchasing power of money during inflation?',
+                options: [
+                    'It increases',
+                    'It stays exactly the same',
+                    'It decreases',
+                    'Money becomes worth double'
+                ],
+                answer: 2,
+                explanation: 'Inflation is the general rise in prices over time. Because goods and services cost more, each dollar buys less—meaning purchasing power decreases.'
+            },
+            {
+                topic: 'Opportunity Cost',
+                q: 'You decide to study for an exam instead of working a 3-hour shift that pays $45. What is your opportunity cost?',
+                options: [
+                    'A better exam grade',
+                    'The $45 you gave up by not working',
+                    'The cost of your textbook',
+                    'Zero, because studying is free'
+                ],
+                answer: 1,
+                explanation: 'Opportunity cost is the value of the next best alternative you give up when making a choice—in this case, the $45 in wages.'
+            },
+            {
+                topic: 'Supply & Demand',
+                q: 'If the demand for a popular smartphone skyrockets while supply stays limited, what usually happens to its price?',
+                options: [
+                    'The price goes down',
+                    'The price goes up',
+                    'The price stays frozen',
+                    'The company gives it away'
+                ],
+                answer: 1,
+                explanation: 'According to the law of supply and demand, when demand exceeds supply, buyers compete for scarce goods and prices tend to rise.'
+            },
+            {
+                topic: 'Compound Interest',
+                q: 'Why is compound interest often called "interest on interest"?',
+                options: [
+                    'It charges a double penalty on savings',
+                    'You only earn interest on the original deposit',
+                    'You earn interest on both your original deposit and previously earned interest',
+                    'Banks remove interest every year'
+                ],
+                answer: 2,
+                explanation: 'Compound interest reinvests your earnings so your balance grows faster and faster over time.'
+            },
+            {
+                topic: 'GDP',
+                q: 'What does Gross Domestic Product (GDP) measure?',
+                options: [
+                    'The total value of all final goods and services produced inside a country in a given period',
+                    'The average salary of high school teachers',
+                    'The total amount of money printed by a bank',
+                    'A country’s total personal debt'
+                ],
+                answer: 0,
+                explanation: 'GDP is the primary measure of the size and health of an economy, counting all final goods and services produced domestically.'
+            },
+            {
+                topic: 'Diversification',
+                q: 'What is the main goal of diversifying an investment portfolio?',
+                options: [
+                    'To guarantee zero losses forever',
+                    'To put all your money into one single stock',
+                    'To spread risk across different assets so one loss does not ruin everything',
+                    'To avoid paying any taxes'
+                ],
+                answer: 2,
+                explanation: 'Diversification follows the rule "don’t put all your eggs in one basket." Spreading investments across stocks, bonds, and industries reduces overall risk.'
+            },
+            {
+                topic: '50/30/20 Rule',
+                q: 'Under the 50/30/20 budgeting rule, what does the 20% represent?',
+                options: [
+                    'Dining out and entertainment',
+                    'Rent and groceries',
+                    'Savings, investments, and paying down debt',
+                    'Taxes only'
+                ],
+                answer: 2,
+                explanation: 'The 50/30/20 rule suggests 50% for Needs, 30% for Wants, and 20% for Savings, investments, and debt repayment.'
+            },
+            {
+                topic: 'Scarcity',
+                q: 'Which concept is considered the fundamental problem of economics?',
+                options: [
+                    'Scarcity — unlimited wants but limited resources',
+                    'Too much money in circulation',
+                    'Everyone wanting the same job',
+                    'Low internet speeds'
+                ],
+                answer: 0,
+                explanation: 'Scarcity forces individuals, businesses, and governments to make choices about how to allocate limited resources like time, money, and materials.'
+            },
+            {
+                topic: 'Emergency Fund',
+                q: 'What is an emergency fund used for?',
+                options: [
+                    'Buying concert tickets on short notice',
+                    'Unexpected expenses like medical bills or sudden job loss',
+                    'High-risk cryptocurrency bets',
+                    'Annual vacation flights'
+                ],
+                answer: 1,
+                explanation: 'An emergency fund is safe, easily accessible cash set aside specifically for unexpected financial emergencies so you avoid debt.'
+            },
+            {
+                topic: 'Credit Score',
+                q: 'Why is building a strong credit score important?',
+                options: [
+                    'It makes groceries cheaper at the store',
+                    'It helps you qualify for lower interest rates on loans, apartments, and credit cards',
+                    'It lets you skip paying back loans',
+                    'It replaces your bank account'
+                ],
+                answer: 1,
+                explanation: 'A higher credit score shows lenders that you are reliable, saving you thousands of dollars in lower interest rates over your lifetime.'
+            }
+        ];
+
+        let quizIndex = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+
+        function renderQuestion() {
+            const item = QUIZ_DATA[quizIndex];
+            quizAnswered = false;
+
+            document.getElementById('quiz-progress-text').textContent = `Question ${quizIndex + 1} of ${QUIZ_DATA.length}`;
+            document.getElementById('quiz-topic-badge').textContent = item.topic;
+            document.getElementById('quiz-progress-bar').style.width = `${((quizIndex + 1) / QUIZ_DATA.length) * 100}%`;
+            document.getElementById('quiz-question').textContent = item.q;
+            document.getElementById('quiz-explanation').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            const optsEl = document.getElementById('quiz-options');
+            optsEl.innerHTML = '';
+
+            item.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-opt w-full text-left px-4 py-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 font-medium text-sm sm:text-base text-slate-800 transition-all';
+                btn.textContent = opt;
+                btn.onclick = () => selectAnswer(idx);
+                optsEl.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selectedIdx) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const item = QUIZ_DATA[quizIndex];
+            const buttons = document.querySelectorAll('.quiz-opt');
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-indigo-50', 'hover:border-indigo-300');
+                if (idx === item.answer) {
+                    btn.className = 'quiz-opt w-full text-left px-4 py-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 font-bold text-sm sm:text-base text-emerald-900';
+                } else if (idx === selectedIdx && selectedIdx !== item.answer) {
+                    btn.className = 'quiz-opt w-full text-left px-4 py-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 font-bold text-sm sm:text-base text-rose-900';
+                } else {
+                    btn.className = 'quiz-opt w-full text-left px-4 py-3.5 rounded-xl border border-slate-200 bg-white text-sm sm:text-base text-slate-400';
+                }
+            });
+
+            const expEl = document.getElementById('quiz-explanation');
+            if (selectedIdx === item.answer) {
+                quizScore += 1;
+                document.getElementById('quiz-score-badge').textContent = `${quizScore} / ${QUIZ_DATA.length}`;
+                expEl.className = 'rounded-xl p-4 border text-sm leading-relaxed bg-emerald-50 border-emerald-200 text-emerald-900';
+                expEl.innerHTML = `<strong>✅ Correct!</strong> ${item.explanation}`;
+            } else {
+                expEl.className = 'rounded-xl p-4 border text-sm leading-relaxed bg-rose-50 border-rose-200 text-rose-900';
+                expEl.innerHTML = `<strong>❌ Not quite.</strong> ${item.explanation}`;
+            }
+            expEl.classList.remove('hidden');
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.textContent = quizIndex === QUIZ_DATA.length - 1 ? 'See Results →' : 'Next Question →';
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            if (quizIndex < QUIZ_DATA.length - 1) {
+                quizIndex += 1;
+                renderQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-card').classList.add('hidden');
+            const resEl = document.getElementById('quiz-result');
+            resEl.classList.remove('hidden');
+            document.getElementById('quiz-result-score').textContent = `${quizScore} / ${QUIZ_DATA.length}`;
+
+            const icon = document.getElementById('quiz-result-icon');
+            const title = document.getElementById('quiz-rank-title');
+            const desc = document.getElementById('quiz-result-desc');
+
+            if (quizScore >= 9) {
+                icon.textContent = '🏆';
+                title.textContent = 'Chief Economist';
+                desc.textContent = 'Incredible score! You have mastered the core principles of economics and personal finance.';
+            } else if (quizScore >= 7) {
+                icon.textContent = '🎓';
+                title.textContent = 'Financial Strategist';
+                desc.textContent = 'Great work! You have a strong foundation in money management and economic thinking.';
+            } else if (quizScore >= 4) {
+                icon.textContent = '📈';
+                title.textContent = 'Rising Investor';
+                desc.textContent = 'Solid effort! Review the explanations for the ones you missed and try again.';
+            } else {
+                icon.textContent = '📚';
+                title.textContent = 'Finance Explorer';
+                desc.textContent = 'Everyone starts somewhere! Retake the quiz and explore the Budget Simulator to build confidence.';
+            }
+        }
+
+        function restartQuiz() {
+            quizIndex = 0;
+            quizScore = 0;
+            document.getElementById('quiz-score-badge').textContent = `0 / ${QUIZ_DATA.length}`;
+            document.getElementById('quiz-card').classList.remove('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            renderQuestion();
+        }
+
+        /* ---------------- INITIALIZE ON LOAD ---------------- */
+        window.addEventListener('DOMContentLoaded', () => {
+            initBudgetChart();
+            updateBudget();
+            resetBusinessGame();
+            renderQuestion();
+        });
+    </script>
+</body>
+</html>
